@@ -3,48 +3,41 @@
 module pipe_mem_wb (
     input  logic        clk,
     input  logic        reset,
+    input  logic        stall,
 
-    // MEM
-    input  logic [31:0] mem_pc,          
-    input  logic [31:0] mem_alu_result,   
-    input  logic [31:0] mem_read_data,    
-    input  logic [4:0]  mem_rd_addr,      
-
-    // control 
+    input  logic [31:0] mem_pc,
+    input  logic [31:0] mem_alu_result,
+    input  logic [31:0] mem_read_data,
+    input  logic [4:0]  mem_rd_addr,
     input  logic        mem_reg_write,
     input  logic        mem_mem_to_reg,
     input  logic        mem_jump,
     input  logic        mem_jalr,
 
-    // WB 
     output logic [31:0] wb_pc,
     output logic [31:0] wb_alu_result,
     output logic [31:0] wb_read_data,
     output logic [4:0]  wb_rd_addr,
-
     output logic        wb_reg_write,
     output logic        wb_mem_to_reg,
     output logic        wb_jump,
     output logic        wb_jalr
 );
-
     always_ff @(posedge clk or posedge reset) begin
         if (reset) begin
             wb_reg_write  <= 1'b0;
             wb_mem_to_reg <= 1'b0;
             wb_jump       <= 1'b0;
             wb_jalr       <= 1'b0;
-            
             wb_pc         <= 32'b0;
             wb_alu_result <= 32'b0;
             wb_read_data  <= 32'b0;
             wb_rd_addr    <= 5'b0;
-        end else begin
+        end else if (!stall) begin
             wb_pc         <= mem_pc;
             wb_alu_result <= mem_alu_result;
             wb_read_data  <= mem_read_data;
             wb_rd_addr    <= mem_rd_addr;
-            
             wb_reg_write  <= mem_reg_write;
             wb_mem_to_reg <= mem_mem_to_reg;
             wb_jump       <= mem_jump;

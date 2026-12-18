@@ -1,10 +1,7 @@
 `timescale 1ns / 1ps
 
-// CPU kod+veri bellegi: tek portlu, senkron okumali, bayt yazma izinli BRAM.
-// Icerigi sentezde (ve simulasyonda) INIT dosyasindan yuklenir; dosya her
-// satirda bir 32-bit kelime (hex) olmak uzere tam WORDS satir olmalidir
-// (tools/bin2hex.py bunu uretir). Gowin BSRAM 36-bit genislikte 4 bayt
-// seridi olarak eslenir (Yosys: byte 9 / wrbe_separate).
+// CPU data memory: single-port BRAM with byte write enables and synchronous
+// read. Contents are loaded from INIT (one 32-bit hex word per line).
 module ram32 #(
     parameter int WORDS = 3072,
     parameter     INIT  = "firmware.hex"
@@ -18,7 +15,12 @@ module ram32 #(
 );
     logic [31:0] mem [0:WORDS-1];
 
-    initial $readmemh(INIT, mem);
+    initial begin
+        for (int i = 0; i < WORDS; i++) begin
+            mem[i] = 32'd0;
+        end
+        $readmemh(INIT, mem);
+    end
 
     always_ff @(posedge clk) begin
         if (en) begin

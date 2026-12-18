@@ -1,8 +1,8 @@
 `timescale 1ns / 1ps
 
-// UART alici: 8N1, bit ortasindan ornekler. valid 1 clk suren vurustur.
+// UART receiver: 8N1, samples at bit centre. valid is a single-cycle pulse.
 module uart_rx #(
-    parameter int CLOCKS_PER_BIT = 234   // 27 MHz / 115200
+    parameter int CLOCKS_PER_BIT = 234
 ) (
     input  logic       clk,
     input  logic       rst,
@@ -40,34 +40,36 @@ module uart_rx #(
                     cnt <= 16'd0;
                     if (!rx_s) state <= START;
                 end
-                // start bitinin ortasina kadar bekle, hala 0 ise gecerli
                 START: begin
                     if (cnt == 16'(CLOCKS_PER_BIT / 2 - 1)) begin
                         cnt   <= 16'd0;
                         bit_i <= 3'd0;
                         state <= rx_s ? IDLE : DATA;
-                    end else
+                    end else begin
                         cnt <= cnt + 16'd1;
+                    end
                 end
                 DATA: begin
                     if (cnt == 16'(CLOCKS_PER_BIT - 1)) begin
                         cnt <= 16'd0;
-                        sh  <= {rx_s, sh[7:1]};   // LSB once gelir
+                        sh  <= {rx_s, sh[7:1]};
                         if (bit_i == 3'd7) state <= STOP;
                         else               bit_i <= bit_i + 3'd1;
-                    end else
+                    end else begin
                         cnt <= cnt + 16'd1;
+                    end
                 end
                 STOP: begin
                     if (cnt == 16'(CLOCKS_PER_BIT - 1)) begin
                         cnt   <= 16'd0;
                         state <= IDLE;
-                        if (rx_s) begin        // stop biti 1 olmali
+                        if (rx_s) begin
                             data  <= sh;
                             valid <= 1'b1;
                         end
-                    end else
+                    end else begin
                         cnt <= cnt + 16'd1;
+                    end
                 end
                 default: state <= IDLE;
             endcase
