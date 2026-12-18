@@ -17,12 +17,6 @@ module riscv_core (
 `timescale 1ns / 1ps
 
 
-    // ========================================================================
-    // KABLO TANIMLAMALARI (İstasyonlar Arası Ağ)
-    // ========================================================================
-    // ========================================================================
-    // KABLO TANIMLAMALARI (İstasyonlar Arası Ağ)
-    // ========================================================================
     logic [31:0] if_pc_current, if_pc_next;
     logic [31:0] id_pc, id_instr;
     logic [31:0] id_rs1_data, id_rs2_data, id_imm;
@@ -52,10 +46,9 @@ module riscv_core (
     logic core_stall, hazard_stall, flush_if_id, flush_id_ex;
 
 
-    // ========================================================================
-    // 1. AŞAMA: IF (INSTRUCTION FETCH - GETİR)
-    // ========================================================================
-    // Zıplama kararını MEM aşamasından alıyoruz (Şimdilik)
+
+    // INSTRUCTION FETCH
+
     assign mem_take_branch = (mem_branch & mem_zero) | mem_jump;
     
     // PC Kavşağı
@@ -123,9 +116,8 @@ module riscv_core (
     );
 
 
-    // ========================================================================
-    // 3. AŞAMA: EX (EXECUTE - ÇALIŞTIR)
-    // ========================================================================
+    // EXECUTE 
+    
     forwarding_unit u_fwd (
         .ex_rs1_addr(ex_rs1_addr), .ex_rs2_addr(ex_rs2_addr),
         .mem_reg_write(mem_reg_write), .mem_rd_addr(mem_rd_addr),
@@ -165,7 +157,7 @@ module riscv_core (
         .result(ex_alu_result), .zero(ex_zero)
     );
 
-    // DUVAR 3: EX -> MEM
+    //  EX -> MEM
     pipe_ex_mem u_pipe_ex_mem (
         .clk(clk), .reset(reset),
         .ex_pc(ex_pc), .ex_alu_result(ex_alu_result), .ex_rs2_data(ex_rs2_data), 
@@ -180,9 +172,9 @@ module riscv_core (
     );
 
 
-    // ========================================================================
-    // 4. AŞAMA: MEM (MEMORY - HAFIZA VE AXI KONTROLCÜSÜ)
-    // ========================================================================
+     
+    //  MEM
+    
     logic axi_done;
     logic mem_read;
     assign mem_read = mem_mem_to_reg; // C kodundan okuma emri
@@ -234,7 +226,7 @@ module riscv_core (
         end
     end
 
-    // DUVAR 4: MEM -> WB
+    //  MEM -> WB
     pipe_mem_wb u_pipe_mem_wb (
         .clk(clk), .reset(reset),
         .mem_pc(mem_pc), .mem_alu_result(mem_alu_result), 
@@ -249,9 +241,9 @@ module riscv_core (
     );
 
 
-    // ========================================================================
-    // 5. AŞAMA: WB (WRITEBACK - GERİ YAZMA)
-    // ========================================================================
+     
+    // WB 
+     
     // Zıplama (JAL/JALR) varsa PC+4'ü kaydet, yoksa RAM'den okunanı veya ALU sonucunu kaydet
     assign wb_write_data = (wb_jump | wb_jalr) ? (wb_pc + 32'd4) : 
                            (wb_mem_to_reg)     ? wb_read_data : wb_alu_result;

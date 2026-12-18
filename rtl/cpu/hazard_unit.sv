@@ -13,7 +13,7 @@ module hazard_unit (
 );
 
     always_comb begin
-        // 1. YÜKLEME TEHLİKESİ (Load-Use Hazard)
+        // 1. Load-Use Hazard
         // Eğer EX aşamasındaki komut bir Load komutuysa (mem_to_reg = 1) 
         // VE onun hedef çekmecesi, bizim şu an okuyacağımız çekmecelerden biriyse:
         if (ex_mem_to_reg && (ex_rd_addr != 5'b0) && 
@@ -22,7 +22,7 @@ module hazard_unit (
             flush_id_ex = 1'b1; // ALU'ya çöp gitmesin diye araya 1 boşluk (Bubble/NOP) at
             flush_if_id = 1'b0;
         end 
-        // 2. KONTROL TEHLİKESİ (Control Hazard / Zıplama)
+        // 2. Control Hazard / Zıplama
         // Eğer işlemci aniden zıplama kararı aldıysa, arkadan giren yanlış komutların sifonunu çek!
         else if (mem_take_branch) begin
             stall       = 1'b0;

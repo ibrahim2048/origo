@@ -14,13 +14,13 @@ module pipe_if_id (
 );
 
     always_ff @(posedge clk or posedge reset) begin
-        if (reset) begin // SADECE Donanımsal Asenkron Reset
+        if (reset) begin 
             id_pc          <= 32'b0;
             id_instr <= 32'h00000013; // NOP
-        end else if (flush_if_id) begin // Senkron Temizleme (Sifon)
+        end else if (flush_if_id) begin 
             id_pc          <= 32'b0;
             id_instr <= 32'h00000013; // NOP
-        end else if (!stall) begin      // Fren yoksa veriyi aktar
+        end else if (!stall) begin      
             id_pc          <= if_pc;
             id_instr <= if_instr;
         end

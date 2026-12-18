@@ -4,7 +4,7 @@ module pipe_ex_mem (
     input  logic        clk,
     input  logic        reset,
 
-    // GİRDİLER (EX - Execute Aşamasından Gelenler)
+    // ex
     input  logic [31:0] ex_pc,            // JAL/JALR geri dönüş adresi için lazım
     input  logic [31:0] ex_alu_result,    // ALU'nun hesapladığı sonuç (veya RAM adresi)
     input  logic [31:0] ex_rs2_data,      // RAM'e yazılacak ham veri
@@ -12,7 +12,7 @@ module pipe_ex_mem (
     input  logic        ex_zero,          // ALU "Sonuç Sıfır" bayrağı (Branch için)
     input  logic [31:0] ex_pc_target,     // Zıplanacak hedef adres
 
-    // Kontrol Sinyalleri
+    // control
     input  logic        ex_reg_write,
     input  logic        ex_mem_to_reg,
     input  logic        ex_mem_write,
@@ -20,7 +20,7 @@ module pipe_ex_mem (
     input  logic        ex_jump,
     input  logic        ex_jalr,
 
-    // ÇIKTILAR (MEM - Hafıza Aşamasına Gidenler)
+    // mem
     output logic [31:0] mem_pc,
     output logic [31:0] mem_alu_result,
     output logic [31:0] mem_rs2_data,

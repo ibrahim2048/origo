@@ -4,19 +4,19 @@ module pipe_mem_wb (
     input  logic        clk,
     input  logic        reset,
 
-    // GİRDİLER (MEM - Hafıza Aşamasından Gelenler)
-    input  logic [31:0] mem_pc,           // Zıplama yapıldıysa PC+4'ü yazmak için
-    input  logic [31:0] mem_alu_result,   // ALU'dan gelen sonuç (RAM'i es geçenler)
-    input  logic [31:0] mem_read_data,    // RAM'den (AXI otoyolundan) okunan veri
-    input  logic [4:0]  mem_rd_addr,      // Hedef çekmece adresi
+    // MEM
+    input  logic [31:0] mem_pc,          
+    input  logic [31:0] mem_alu_result,   
+    input  logic [31:0] mem_read_data,    
+    input  logic [4:0]  mem_rd_addr,      
 
-    // Kontrol Sinyalleri
+    // control 
     input  logic        mem_reg_write,
     input  logic        mem_mem_to_reg,
     input  logic        mem_jump,
     input  logic        mem_jalr,
 
-    // ÇIKTILAR (WB - Geri Yazma Aşamasına Gidenler)
+    // WB 
     output logic [31:0] wb_pc,
     output logic [31:0] wb_alu_result,
     output logic [31:0] wb_read_data,

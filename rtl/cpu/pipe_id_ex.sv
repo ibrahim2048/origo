@@ -3,7 +3,7 @@
 module pipe_id_ex (
     input  logic        clk,
     input  logic        reset,
-    input  logic        flush_id_ex, // YENİ: Sifon (Bubble eklemek için)
+    input  logic        flush_id_ex, 
 
     // Girdiler
     input  logic [31:0] id_pc, id_rs1_data, id_rs2_data, id_imm,
@@ -24,16 +24,18 @@ module pipe_id_ex (
 );
 
 always_ff @(posedge clk or posedge reset) begin
-        if (reset) begin // SADECE Donanımsal Asenkron Reset
+        if (reset) begin 
             ex_reg_write <= 0; ex_mem_write <= 0; ex_branch <= 0; ex_jump <= 0;
             ex_mem_to_reg <= 0; ex_jalr <= 0; ex_alu_src <= 0; ex_alu_ctrl <= 0;
             ex_pc <= 0; ex_rs1_data <= 0; ex_rs2_data <= 0; ex_imm <= 0; 
             ex_rd_addr <= 0; ex_rs1_addr <= 0; ex_rs2_addr <= 0;
-        end else if (flush_id_ex) begin // Senkron Temizleme (Sifon)
+
+        end else if (flush_id_ex) begin 
             ex_reg_write <= 0; ex_mem_write <= 0; ex_branch <= 0; ex_jump <= 0;
             ex_mem_to_reg <= 0; ex_jalr <= 0; ex_alu_src <= 0; ex_alu_ctrl <= 0;
             ex_pc <= 0; ex_rs1_data <= 0; ex_rs2_data <= 0; ex_imm <= 0; 
             ex_rd_addr <= 0; ex_rs1_addr <= 0; ex_rs2_addr <= 0;
+            
         end else begin
             ex_pc <= id_pc; ex_rs1_data <= id_rs1_data; ex_rs2_data <= id_rs2_data;
             ex_imm <= id_imm; ex_rd_addr <= id_rd_addr;
