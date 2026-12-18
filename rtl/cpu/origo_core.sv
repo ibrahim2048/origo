@@ -243,7 +243,7 @@ module riscv_core (
 
      
     // WB 
-     
+    , 
     // Zıplama (JAL/JALR) varsa PC+4'ü kaydet, yoksa RAM'den okunanı veya ALU sonucunu kaydet
     assign wb_write_data = (wb_jump | wb_jalr) ? (wb_pc + 32'd4) : 
                            (wb_mem_to_reg)     ? wb_read_data : wb_alu_result;
